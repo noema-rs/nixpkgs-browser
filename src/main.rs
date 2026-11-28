@@ -50,73 +50,73 @@ async fn run(
 
         // Event polling is bounded. HTTP requests execute in
         // Tokio tasks and never block this loop.
-        if event::poll(Duration::from_millis(30))? {
-            if let Event::Key(key) = event::read()? {
-                if key.kind != KeyEventKind::Press {
-                    continue;
+        if event::poll(Duration::from_millis(30))?
+            && let Event::Key(key) = event::read()?
+        {
+            if key.kind != KeyEventKind::Press {
+                continue;
+            }
+
+            match key.code {
+                KeyCode::Char('c') if key.modifiers.contains(KeyModifiers::CONTROL) => {
+                    app.should_quit = true;
                 }
 
-                match key.code {
-                    KeyCode::Char('c') if key.modifiers.contains(KeyModifiers::CONTROL) => {
-                        app.should_quit = true;
-                    }
+                KeyCode::Esc => {
+                    app.should_quit = true;
+                }
 
-                    KeyCode::Esc => {
-                        app.should_quit = true;
-                    }
+                KeyCode::Char('p') if key.modifiers.contains(KeyModifiers::CONTROL) => {
+                    app.previous();
+                }
 
-                    KeyCode::Char('p') if key.modifiers.contains(KeyModifiers::CONTROL) => {
-                        app.previous();
-                    }
+                KeyCode::Char('n') if key.modifiers.contains(KeyModifiers::CONTROL) => {
+                    app.next();
+                }
 
-                    KeyCode::Char('n') if key.modifiers.contains(KeyModifiers::CONTROL) => {
-                        app.next();
-                    }
+                KeyCode::Char('u') if key.modifiers.contains(KeyModifiers::CONTROL) => {
+                    app.clear_focused();
+                }
 
-                    KeyCode::Char('u') if key.modifiers.contains(KeyModifiers::CONTROL) => {
-                        app.clear_focused();
-                    }
+                KeyCode::Tab | KeyCode::BackTab => {
+                    app.toggle_focus();
+                }
 
-                    KeyCode::Tab | KeyCode::BackTab => {
-                        app.toggle_focus();
-                    }
+                KeyCode::Char('q') if app.focus == Focus::Query && app.query.is_empty() => {
+                    app.should_quit = true;
+                }
 
-                    KeyCode::Char('q') if app.focus == Focus::Query && app.query.is_empty() => {
-                        app.should_quit = true;
-                    }
+                KeyCode::Enter => {
+                    app.search(provider.clone(), tx.clone());
+                }
 
-                    KeyCode::Enter => {
+                KeyCode::Left => {
+                    if app.change_channel(-1) {
                         app.search(provider.clone(), tx.clone());
                     }
-
-                    KeyCode::Left => {
-                        if app.change_channel(-1) {
-                            app.search(provider.clone(), tx.clone());
-                        }
-                    }
-
-                    KeyCode::Right => {
-                        if app.change_channel(1) {
-                            app.search(provider.clone(), tx.clone());
-                        }
-                    }
-
-                    KeyCode::Up => app.previous(),
-                    KeyCode::Down => app.next(),
-
-                    KeyCode::Backspace => {
-                        app.pop_char();
-                    }
-
-                    KeyCode::Char(character)
-                        if !key.modifiers.contains(KeyModifiers::CONTROL)
-                            && !key.modifiers.contains(KeyModifiers::ALT) =>
-                    {
-                        app.push_char(character);
-                    }
-
-                    _ => {}
                 }
+
+                KeyCode::Right => {
+                    if app.change_channel(1) {
+                        app.search(provider.clone(), tx.clone());
+                    }
+                }
+
+                KeyCode::Up => app.previous(),
+                KeyCode::Down => app.next(),
+
+                KeyCode::Backspace => {
+                    app.pop_char();
+                }
+
+                KeyCode::Char(character)
+                    if !key.modifiers.contains(KeyModifiers::CONTROL)
+                        && !key.modifiers.contains(KeyModifiers::ALT) =>
+                {
+                    app.push_char(character);
+                }
+
+                _ => {}
             }
         }
     }
