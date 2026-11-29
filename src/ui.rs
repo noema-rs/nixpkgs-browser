@@ -255,8 +255,8 @@ fn render_keymap(frame: &mut Frame, app: &App, area: ratatui::layout::Rect) {
             app.status.as_str(),
             Style::default().fg(Color::Green),
         )),
-        Line::from("Tab switch field      Enter search      ←/→ channel version"),
-        Line::from("Ctrl-p/n or ↑/↓ list    Ctrl-u clear field    Esc quit"),
+        Line::from("Tab switch field    Enter search    ←/→ channel version"),
+        Line::from("Ctrl-p/n ↑/↓ list   Ctrl-y copy name   Ctrl-u clear   Esc quit"),
     ];
 
     frame.render_widget(

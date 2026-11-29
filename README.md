@@ -10,6 +10,7 @@ Searches run in Tokio tasks: the UI never blocks on HTTP, and stale responses ar
 - Automatic discovery of the indexes published by `search.nixos.org`, with a fallback channel list when the catalog is unavailable.
 - Editable channel field: use the presets with `←`/`→` or type any channel supported by the backend.
 - Result list with name and version; detail panel with description, long description, license, homepage, programs, and the `nix profile install` command.
+- Copy the selected package name to the system clipboard (X11 or Wayland).
 - Visible loading state and search errors.
 - The first command-line argument is used as the initial query.
 
@@ -35,6 +36,7 @@ nix develop          # Rust development shell
 | `Enter` | Search |
 | `←` / `→` | Change channel (searches again if a query is present) |
 | `↑` / `↓` or `Ctrl+p` / `Ctrl+n` | Move through the results |
+| `Ctrl+y` | Copy the selected package name to the clipboard |
 | `Ctrl+u` | Clear the focused field |
 | `Esc`, `Ctrl+c`, or `q` with an empty query | Quit |
 

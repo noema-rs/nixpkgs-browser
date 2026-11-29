@@ -10,6 +10,7 @@ use std::{
 
 use anyhow::Result;
 use app::{App, Focus, SearchResult};
+use arboard::Clipboard;
 use crossterm::{
     event::{self, Event, KeyCode, KeyEventKind, KeyModifiers},
     execute,
@@ -26,6 +27,18 @@ fn restore_terminal(terminal: &mut Tui) -> Result<()> {
     execute!(terminal.backend_mut(), LeaveAlternateScreen,)?;
     terminal.show_cursor()?;
     Ok(())
+}
+
+fn copy_selected_package(app: &mut App) {
+    let Some(name) = app.selected().map(|package| package.name.clone()) else {
+        app.status = "No package selected".into();
+        return;
+    };
+
+    match Clipboard::new().and_then(|mut clipboard| clipboard.set_text(&name)) {
+        Ok(()) => app.status = format!("Copied {name} to clipboard"),
+        Err(error) => app.status = format!("Clipboard failed: {error}"),
+    }
 }
 
 async fn run(
@@ -76,6 +89,10 @@ async fn run(
 
                 KeyCode::Char('u') if key.modifiers.contains(KeyModifiers::CONTROL) => {
                     app.clear_focused();
+                }
+
+                KeyCode::Char('y') if key.modifiers.contains(KeyModifiers::CONTROL) => {
+                    copy_selected_package(app);
                 }
 
                 KeyCode::Tab | KeyCode::BackTab => {
